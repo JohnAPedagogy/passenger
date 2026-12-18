@@ -34,6 +34,9 @@ public enum WebServerKind
 
     /// <summary>Godot's own GDScript server, in its editor, reached over TCP (<see cref="Godot.GodotScripts"/>).</summary>
     GDScript,
+
+    /// <summary>rust-analyzer, a program of its own that Passenger starts in a trusted folder alone (<see cref="RustAnalyzer"/>).</summary>
+    Rust,
 }
 
 /// <summary>A web language server lost, as the status bar says it, with what starts it again when it was left stopped for
@@ -273,6 +276,7 @@ public sealed class WebLanguages : IAsyncDisposable
             LanguageService.Dockerfile => WebServerKind.Dockerfile,
             LanguageService.Yaml => WebServerKind.Yaml,
             LanguageService.GDScript => WebServerKind.GDScript,
+            LanguageService.Rust => WebServerKind.Rust,
             _ => null,
         };
         return kind is { } server ? (server, language.IdOf(path)) : null;
@@ -287,6 +291,7 @@ public sealed class WebLanguages : IAsyncDisposable
         WebServerKind.Dockerfile => "Dockerfile",
         WebServerKind.Yaml => "YAML",
         WebServerKind.GDScript => "GDScript",
+        WebServerKind.Rust => "Rust",
         _ => "JSON",
     };
 
@@ -775,6 +780,12 @@ public sealed class WebLanguages : IAsyncDisposable
         {
             Replace(place, server);
         }
+        // Rust's server, held back while the folder was not trusted, starts now.
+        ServerPlace rust = new(WebServerKind.Rust, null);
+        if (servers.TryGetValue(rust, out NodeServer? held))
+        {
+            Replace(rust, held);
+        }
         Recheck();
     }
 
@@ -791,7 +802,7 @@ public sealed class WebLanguages : IAsyncDisposable
         trusted = false;
         Tools.Reset();
         IdeErrors.Observe(Prettier.ResetAsync());
-        foreach ((ServerPlace place, NodeServer server) in servers.Where(s => s.Key.Kind == WebServerKind.TypeScript
+        foreach ((ServerPlace place, NodeServer server) in servers.Where(s => s.Key.Kind is WebServerKind.TypeScript or WebServerKind.Rust
             || s.Key.Kind == WebServerKind.GDScript && (godotAsked.Contains(s.Key) || GodotHeadlessAtOpen)).ToList())
         {
             godotAsked.Remove(place);
@@ -830,13 +841,13 @@ public sealed class WebLanguages : IAsyncDisposable
         made = new NodeServer(Name(kind), place.Project ?? folder, NodeAsync, restarts ?? new ServerRestarts())
         {
             Package = Path.Combine(Modules, Package(kind), "package.json"),
-            Unpacked = kind != WebServerKind.GDScript,
+            Unpacked = kind is not (WebServerKind.GDScript or WebServerKind.Rust),
             Changed = () => StateChanged?.Invoke(this, EventArgs.Empty),
             PreloadNeeds = kind == WebServerKind.Yaml ? JsonSchemas.YamlPreloadNode : null,
             Missing = () => Missing(kind),
             Command = node => Starting(kind, node),
             Refused = node => Refused(kind, node),
-            Elsewhere = kind == WebServerKind.GDScript ? () => GodotStart(place) : null,
+            Elsewhere = kind == WebServerKind.GDScript ? () => GodotStart(place) : kind == WebServerKind.Rust ? () => RustAnalyzer.Start(folder, LogFolder) : null,
             Configure = language => ConfigureAsync(kind, language),
             Listen = started => started.Server.TypeScriptVersion += (_, _) => UiThread.Post(() => StateChanged?.Invoke(this, EventArgs.Empty)),
             Started = started => Started(place, started),
@@ -914,7 +925,7 @@ public sealed class WebLanguages : IAsyncDisposable
     /// <summary>Why a server cannot start that this build is to blame for: its package, or Passenger's preload for the
     /// Dockerfile or YAML server, is not beside the app.</summary>
     private static Words? Missing(WebServerKind kind) =>
-        kind == WebServerKind.GDScript ? null
+        kind is WebServerKind.GDScript or WebServerKind.Rust ? null
         : !File.Exists(Script(kind)) ? WebWords.ServerMissingFromApp(Script(kind))
         : Preload(kind) is { } preload && !File.Exists(preload) ? WebWords.PartMissingFromApp(preload)
         : null;
@@ -1094,8 +1105,8 @@ public sealed class WebLanguages : IAsyncDisposable
             hold.Holding.SetResult(server.ProcessId);
             await hold.Until;
         }
-        // Godot's server reads no settings of the client's.
-        if (kind != WebServerKind.GDScript)
+        // Godot's server reads no settings of the client's, nor does rust-analyzer's, which asks for its own.
+        if (kind is not (WebServerKind.GDScript or WebServerKind.Rust))
         {
             await Configure(kind, server);
         }

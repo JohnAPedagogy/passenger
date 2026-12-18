@@ -1470,6 +1470,8 @@ Microsoft Corporation), unchanged, from the project its header names:
   grammar's sources too.
 - `shell-unix-bash.tmLanguage.json` (VS Code 1.148.0, `extensions/shellscript`): from jeff-hykin/better-shell-syntax
   (https://github.com/jeff-hykin/better-shell-syntax), MIT, Copyright (c) 2019 Jeff Hykin.
+- `rust.tmLanguage.json` (VS Code 1.148.0, `extensions/rust`): from dustypomerleau/rust-syntax
+  (https://github.com/dustypomerleau/rust-syntax) at commit 24e041c9, its 0.6.1, MIT, Copyright (c) 2020 Dustin Pomerleau.
 - `docker.tmLanguage.json` (VS Code 1.148.0, `extensions/docker`): from moby/moby's
   `contrib/syntax/textmate/Docker.tmbundle` (https://github.com/moby/moby), under the Apache License 2.0 below, with
   Docker's NOTICE.

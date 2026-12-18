@@ -8,7 +8,7 @@ using Passenger.Text;
 namespace Passenger.Languages;
 
 /// <summary>What answers for a language's files beyond the editor: the C# language server (C# and Razor), Passenger's
-/// XAML, an MSBuild evaluation, one of the web languages' servers, Godot's for GDScript, or nothing.</summary>
+/// XAML, an MSBuild evaluation, one of the web languages' servers, Godot's for GDScript, rust-analyzer for Rust, or nothing.</summary>
 public enum LanguageService
 {
     None,
@@ -22,6 +22,7 @@ public enum LanguageService
     Dockerfile,
     Yaml,
     GDScript,
+    Rust,
 }
 
 /// <summary>A file name a language claims, matched without regard to case: a name, or one <c>*</c> standing for any run
@@ -313,8 +314,13 @@ public sealed class Language
     public static readonly Language Cql = new("cql", "CQL", ["*.cql"], line: "--", block: ("/*", "*/"),
         grammar: new("source.sql", "sql.tmLanguage.json"));
 
+    /// <summary>Rust, coloured by the grammar VS Code carries and answered by rust-analyzer, which runs as its own program
+    /// rather than on Node.js (<see cref="LanguageService.Rust"/>).</summary>
+    public static readonly Language Rust = new("rust", "Rust", ["*.rs"], line: "//", block: ("/*", "*/"),
+        grammar: new("source.rust", "rust.tmLanguage.json"), serverFolds: true, service: LanguageService.Rust, blocks: BlockReading.Brackets);
+
     /// <summary>Languages with no grammar here, commented as C's are or as scripts are.</summary>
-    public static readonly Language Code = new("code", "Code", ["*.rs", "*.go", "*.java", "*.kt", "*.swift", "*.c", "*.h", "*.cpp"],
+    public static readonly Language Code = new("code", "Code", ["*.go", "*.java", "*.kt", "*.swift", "*.c", "*.h", "*.cpp"],
         line: "//", block: ("/*", "*/"), blocks: BlockReading.Brackets);
 
     public static readonly Language Script = new("script", "Script", ["*.toml", "*.ps1", "*.rb", "justfile"], line: "#");

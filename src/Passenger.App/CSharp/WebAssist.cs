@@ -215,7 +215,7 @@ internal sealed partial class WebAssist(AssistContext context, PopupPlacement po
             IdeErrors.Observe(completion.Start(null));
         }
         // A script's call shows its signature after its bracket or comma; any file's closing bracket or semicolon hides it.
-        if (web.Kind is WebServerKind.TypeScript or WebServerKind.Html or WebServerKind.GDScript || last is ')' or ';')
+        if (web.Kind is WebServerKind.TypeScript or WebServerKind.Html or WebServerKind.GDScript or WebServerKind.Rust || last is ')' or ';')
         {
             parameters.AfterTyped(last);
         }
@@ -231,6 +231,7 @@ internal sealed partial class WebAssist(AssistContext context, PopupPlacement po
         WebServerKind.TypeScript => c == '$',
         WebServerKind.Yaml => c is '-' or '.',
         WebServerKind.GDScript => GDScriptTokenizer.MayContinueIdentifier(c),
+        WebServerKind.Rust => false,
         _ => c is '"' or '-' or '.' or '@' or '/',
     };
 

@@ -52,6 +52,16 @@
         <target state="new">{kind, select, example {Example {target}} other {Binary {target}}}, in {folder}</target>
         <note>Edit Configurations: a Cargo program configuration's Target row: the binary or example it runs (kind is example or binary) and its package's folder.</note>
       </trans-unit>
+      <trans-unit id="ArgumentsPlaceholder">
+        <source>Arguments for the program, passed after cargo run's --</source>
+        <target state="new">Arguments for the program, passed after cargo run's --</target>
+        <note>Edit Configurations: the placeholder of a Cargo program configuration's Program arguments box. -- is the separator cargo run takes, kept as written.</note>
+      </trans-unit>
+      <trans-unit id="WorkingDirectoryPlaceholder">
+        <source>Relative to the package's folder, which is where it runs by default</source>
+        <target state="new">Relative to the package's folder, which is where it runs by default</target>
+        <note>Edit Configurations: the placeholder of a Cargo program configuration's Working directory box.</note>
+      </trans-unit>
     </body>
   </file>
 </xliff>

@@ -1317,10 +1317,10 @@ public sealed class RunConfigurationsDialog : IdeWindow
             TypedText.Set(CopyArgumentsBox, string.Join(Environment.NewLine, shown.CopyArguments));
             ShownWords.Set(ProgramBox, TextBox.PlaceholderTextProperty, godot ? GodotProgram(project?.IsScriptGame == true) : LaunchWords.OwnProgramPlaceholder);
             ShownWords.Set(ArgumentsBox, TextBox.PlaceholderTextProperty,
-                godot ? LaunchWords.GodotArgumentsPlaceholder : shown.IsScript ? LaunchWords.ScriptConfigurationArgumentsPlaceholder : LaunchWords.OwnArgumentsPlaceholder);
+                godot ? LaunchWords.GodotArgumentsPlaceholder : shown.IsScript ? LaunchWords.ScriptConfigurationArgumentsPlaceholder : shown.IsCargo ? CargoWords.ArgumentsPlaceholder : LaunchWords.OwnArgumentsPlaceholder);
             ShownWords.Set(ScriptText, TextBlock.TextProperty, shown.IsScript ? LaunchWords.ScriptIn(shown.Script, Shown(Path.GetDirectoryName(shown.Project) ?? shown.Project)) : null);
             ShownWords.Set(CargoText, TextBlock.TextProperty, shown.IsCargo ? CargoWords.TargetIn(shown.CargoExample ? "example" : "binary", shown.CargoTarget, Shown(Path.GetDirectoryName(shown.Project) ?? shown.Project)) : null);
-            ShownWords.Set(WorkingDirectoryBox, TextBox.PlaceholderTextProperty, godot ? LaunchWords.GodotWorkingDirectoryPlaceholder : LaunchWords.OwnWorkingDirectoryPlaceholder);
+            ShownWords.Set(WorkingDirectoryBox, TextBox.PlaceholderTextProperty, godot ? LaunchWords.GodotWorkingDirectoryPlaceholder : shown.IsCargo ? CargoWords.WorkingDirectoryPlaceholder : LaunchWords.OwnWorkingDirectoryPlaceholder);
             TypedText.Set(ProgramBox, shown.Program);
             TypedText.Set(ArgumentsBox, shown.Arguments);
             TypedText.Set(WorkingDirectoryBox, shown.WorkingDirectory);

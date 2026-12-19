@@ -289,8 +289,9 @@ public sealed class RunConfigurationsDialog : IdeWindow
             (builtRows[1] = Row(LaunchWords.LaunchProfileLabel, new WrapPanel { ItemSpacing = Gaps.Normal, LineSpacing = Gaps.Small, Children = { ProfileBox, SaveAsProfileButton } }, top: true), [RunKind.Project]),
             (launchRows[0] = Row(LaunchWords.ExePathLabel, ProgramBox, fields: ["program"]), [RunKind.Project]),
             (Row(LaunchWords.ScriptLabel, ScriptText, fields: ["script"]), [RunKind.Script]),
-            (launchRows[1] = Row(LaunchWords.ProgramArgumentsLabel, ArgumentsBox, fields: ["arguments"]), [RunKind.Project, RunKind.Script]),
-            (launchRows[2] = Row(LaunchWords.WorkingDirectoryLabel, WorkingDirectoryBox, fields: ["workingDirectory"]), [RunKind.Project]),
+            (Row(CargoWords.TargetLabel, CargoText), [RunKind.Cargo]),
+            (launchRows[1] = Row(LaunchWords.ProgramArgumentsLabel, ArgumentsBox, fields: ["arguments"]), [RunKind.Project, RunKind.Script, RunKind.Cargo]),
+            (launchRows[2] = Row(LaunchWords.WorkingDirectoryLabel, WorkingDirectoryBox, fields: ["workingDirectory"]), [RunKind.Project, RunKind.Cargo]),
             (Row(LaunchWords.ComposeFilesLabel, ComposeFilesBox, fields: ["composeFiles"]), [RunKind.Compose]),
             (Row(LaunchWords.EnvFilesLabel, EnvFilesBox, fields: ["envFiles"]), [RunKind.Compose]),
             (Row(LaunchWords.ProfilesLabel, ProfilesBox, fields: ["profiles"]), [RunKind.Compose]),
@@ -303,8 +304,8 @@ public sealed class RunConfigurationsDialog : IdeWindow
             (Row(null, KeepBackingBox, marked: keepWords, fields: ["keepBackingServices"]), [RunKind.Compose]),
             (telemetryRow = Row(null, TelemetryBox, marked: telemetryWords, fields: ["telemetry"]), [RunKind.Project, RunKind.Compose, RunKind.Dockerfile, RunKind.SdkContainer]),
             (launchRows[3] = Row(LaunchWords.EnvironmentLabel, variables, top: true, fields: ["environment"]),
-                [RunKind.Project, RunKind.Dockerfile, RunKind.SdkContainer, RunKind.Script]),
-            (launchRows[4] = Row(null, ConsoleBox, marked: consoleWords, fields: ["console"]), [RunKind.Project, RunKind.Script]),
+                [RunKind.Project, RunKind.Dockerfile, RunKind.SdkContainer, RunKind.Script, RunKind.Cargo]),
+            (launchRows[4] = Row(null, ConsoleBox, marked: consoleWords, fields: ["console"]), [RunKind.Project, RunKind.Script, RunKind.Cargo]),
             (browserRows[0], [RunKind.Project, RunKind.Compose, RunKind.Dockerfile, RunKind.SdkContainer]),
             (browserRows[1], [RunKind.Project, RunKind.Compose, RunKind.Dockerfile, RunKind.SdkContainer]),
             (browserRows[2], [RunKind.Project, RunKind.Compose, RunKind.Dockerfile, RunKind.SdkContainer]),
@@ -561,6 +562,9 @@ public sealed class RunConfigurationsDialog : IdeWindow
 
     /// <summary>A package.json script configuration's script and its package's folder.</summary>
     public TextBlock ScriptText { get; } = new() { VerticalAlignment = VerticalAlignment.Center };
+
+    /// <summary>A Cargo configuration's Target row: its binary or example and its package's folder.</summary>
+    public TextBlock CargoText { get; } = new() { VerticalAlignment = VerticalAlignment.Center };
 
     /// <summary>A Compose configuration's files, the base first, separated by ';' (relative to the open folder or full).</summary>
     public TextBox ComposeFilesBox { get; }
@@ -1315,6 +1319,7 @@ public sealed class RunConfigurationsDialog : IdeWindow
             ShownWords.Set(ArgumentsBox, TextBox.PlaceholderTextProperty,
                 godot ? LaunchWords.GodotArgumentsPlaceholder : shown.IsScript ? LaunchWords.ScriptConfigurationArgumentsPlaceholder : LaunchWords.OwnArgumentsPlaceholder);
             ShownWords.Set(ScriptText, TextBlock.TextProperty, shown.IsScript ? LaunchWords.ScriptIn(shown.Script, Shown(Path.GetDirectoryName(shown.Project) ?? shown.Project)) : null);
+            ShownWords.Set(CargoText, TextBlock.TextProperty, shown.IsCargo ? CargoWords.TargetIn(shown.CargoExample ? "example" : "binary", shown.CargoTarget, Shown(Path.GetDirectoryName(shown.Project) ?? shown.Project)) : null);
             ShownWords.Set(WorkingDirectoryBox, TextBox.PlaceholderTextProperty, godot ? LaunchWords.GodotWorkingDirectoryPlaceholder : LaunchWords.OwnWorkingDirectoryPlaceholder);
             TypedText.Set(ProgramBox, shown.Program);
             TypedText.Set(ArgumentsBox, shown.Arguments);

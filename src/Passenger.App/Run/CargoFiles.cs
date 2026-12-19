@@ -49,7 +49,7 @@ public sealed class CargoFiles(ProjectSession session)
     public void CameAndWent(string root, IReadOnlyList<string> came, IReadOnlyList<string> gone)
     {
         UiThread.Check();
-        if (!came.Concat(gone).Any(IsManifest))
+        if (!came.Concat(gone).Any(relative => IsManifest(relative) || IsTargetSource(relative)))
         {
             return;
         }
@@ -81,6 +81,15 @@ public sealed class CargoFiles(ProjectSession session)
     {
         UiThread.Check();
         ReadAgain(walk: false, null);
+    }
+
+    /// <summary>Whether a file a package's targets come from, that Cargo finds by where it stands (a <c>src/main.rs</c>, a file
+    /// of <c>src/bin</c> or <c>examples</c>), came or went: its binaries or examples change with it, so the packages are read again.</summary>
+    private static bool IsTargetSource(string relative)
+    {
+        string[] steps = relative.Split('/', '\\');
+        return relative.EndsWith(".rs", StringComparison.Ordinal) && !IgnoredFolders.AnyHidden(Path.GetDirectoryName(relative.AsSpan())) && !steps.SkipLast(1).Contains("target")
+            && (steps[^1] == "main.rs" || steps.SkipLast(1).Contains("examples") || steps.Length >= 3 && steps[^3] == "src" && steps[^2] == "bin");
     }
 
     private static bool IsManifest(string relative) =>

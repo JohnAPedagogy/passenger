@@ -44,4 +44,12 @@
     <value>Generated from {kind, select, example {the example {target}} other {the binary {target}}} of the Cargo package {package}, run with cargo</value>
     <comment>Edit Configurations: where a Cargo program's configuration comes from, in its note. The kind is example or binary (anything else says binary); the target is the program's name and the package its Cargo package's.</comment>
   </data>
+  <data name="TargetLabel" xml:space="preserve">
+    <value>Target</value>
+    <comment>Edit Configurations: a Cargo program configuration's row's label, for the binary or example it runs.</comment>
+  </data>
+  <data name="TargetIn" xml:space="preserve">
+    <value>{kind, select, example {Example {target}} other {Binary {target}}}, in {folder}</value>
+    <comment>Edit Configurations: a Cargo program configuration's Target row: the binary or example it runs (kind is example or binary) and its package's folder.</comment>
+  </data>
 </root>

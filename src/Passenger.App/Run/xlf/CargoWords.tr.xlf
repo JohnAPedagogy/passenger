@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="1.2" xsi:schemaLocation="urn:oasis:names:tc:xliff:document:1.2 xliff-core-1.2-transitional.xsd">
+  <file datatype="xml" source-language="en" target-language="tr" original="../CargoWords.resx">
+    <body>
+      <trans-unit id="ManifestGone">
+        <source>{manifest} is gone</source>
+        <target state="new">{manifest} is gone</target>
+        <note>Why a Cargo program cannot run, after its name and "cannot run:": the Cargo.toml of its package is no longer there. The argument is the file, as the folder shows it.</note>
+      </trans-unit>
+      <trans-unit id="NoCargo">
+        <source>Cargo is not installed (looked in CARGO_HOME, ~/.cargo/bin and the PATH)</source>
+        <target state="new">Cargo is not installed (looked in CARGO_HOME, ~/.cargo/bin and the PATH)</target>
+        <note>Why a Cargo program cannot run, after its name and "cannot run:". CARGO_HOME is an environment variable and ~/.cargo/bin a folder, kept as written.</note>
+      </trans-unit>
+      <trans-unit id="Running">
+        <source>Running {name}: cargo {command}</source>
+        <target state="new">Running {name}: cargo {command}</target>
+        <note>What Run says once a Cargo program runs: the configuration and the cargo command line it starts (cargo run with its package, target and arguments).</note>
+      </trans-unit>
+      <trans-unit id="OnlyRuns">
+        <source>{name} is a Cargo program, which only Run starts so far: Passenger's debugger and profiler read .NET programs</source>
+        <target state="new">{name} is a Cargo program, which only Run starts so far: Passenger's debugger and profiler read .NET programs</target>
+        <note>Why Debug, Profile and Hot Reload cannot start a Cargo configuration.</note>
+      </trans-unit>
+      <trans-unit id="NamesNoTarget">
+        <source>it names no Cargo binary or example to run</source>
+        <target state="new">it names no Cargo binary or example to run</target>
+        <note>Why a Cargo configuration cannot run here, after its name and "cannot run here:".</note>
+      </trans-unit>
+      <trans-unit id="KindName">
+        <source>Cargo Program</source>
+        <target state="new">Cargo Program</target>
+        <note>Edit Configurations: a configuration's kind, in its Kind row.</note>
+      </trans-unit>
+      <trans-unit id="ShareRuns">
+        <source>{name} runs a Cargo program: a launch profile saved here runs a .NET project</source>
+        <target state="new">{name} runs a Cargo program: a launch profile saved here runs a .NET project</target>
+        <note>Why Save as Launch Profile cannot save a configuration.</note>
+      </trans-unit>
+      <trans-unit id="FromCargo">
+        <source>Generated from {kind, select, example {the example {target}} other {the binary {target}}} of the Cargo package {package}, run with cargo</source>
+        <target state="new">Generated from {kind, select, example {the example {target}} other {the binary {target}}} of the Cargo package {package}, run with cargo</target>
+        <note>Edit Configurations: where a Cargo program's configuration comes from, in its note. The kind is example or binary (anything else says binary); the target is the program's name and the package its Cargo package's.</note>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

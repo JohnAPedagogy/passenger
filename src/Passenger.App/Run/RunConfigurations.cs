@@ -103,6 +103,17 @@ public sealed class RunConfigurations(string? folder, Func<WorkspaceModel?>? wor
         Configure(projects, picked ? preferred : null);
     }
 
+    /// <summary>The folder's Cargo binaries and examples, which are configurations (<see cref="CargoFiles"/>).</summary>
+    public IReadOnlyList<CargoTarget> CargoTargets { get; private set; } = [];
+
+    /// <summary>Takes the folder's Cargo targets as last read.</summary>
+    public void ConfigureCargo(IReadOnlyList<CargoTarget> targets)
+    {
+        UiThread.Check();
+        CargoTargets = targets;
+        Configure(projects, picked ? preferred : null);
+    }
+
     /// <summary>The list or the one chosen changed, for the toolbar's widget.</summary>
     public event EventHandler? Changed;
 
@@ -142,7 +153,7 @@ public sealed class RunConfigurations(string? folder, Func<WorkspaceModel?>? wor
         FileLook? look = asKept ? FileLook.Begin() : null;
         using (look)
         {
-            IReadOnlyList<RunConfiguration> generated = [.. RunConfiguration.Generate(projects, workspace?.Invoke(), SingleFileAppHosts, Packages).Select(Edited)];
+            IReadOnlyList<RunConfiguration> generated = [.. RunConfiguration.Generate(projects, workspace?.Invoke(), SingleFileAppHosts, Packages, CargoTargets).Select(Edited)];
             (Profiles, IReadOnlyList<Words> problems) = Solution is { } solution ? Read(solution, [.. generated.Select(g => g.Name), .. own.Select(o => o.Name)]) : ([], []);
             (FileRuns, Words? fileProblem) = folder is not null ? ReadRuns(folder, [.. generated.Select(g => g.Name), .. Profiles.Select(p => p.Name), .. own.Select(o => o.Name)]) : ([], null);
             ProfileProblems = fileProblem is null ? problems : [.. problems, fileProblem];

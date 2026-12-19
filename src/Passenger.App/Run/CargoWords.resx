@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+    <data name="ManifestGone" xml:space="preserve">
+    <value>{manifest} is gone</value>
+    <comment>Why a Cargo program cannot run, after its name and "cannot run:": the Cargo.toml of its package is no longer there. The argument is the file, as the folder shows it.</comment>
+  </data>
+  <data name="NoCargo" xml:space="preserve">
+    <value>Cargo is not installed (looked in CARGO_HOME, ~/.cargo/bin and the PATH)</value>
+    <comment>Why a Cargo program cannot run, after its name and "cannot run:". CARGO_HOME is an environment variable and ~/.cargo/bin a folder, kept as written.</comment>
+  </data>
+  <data name="Running" xml:space="preserve">
+    <value>Running {name}: cargo {command}</value>
+    <comment>What Run says once a Cargo program runs: the configuration and the cargo command line it starts (cargo run with its package, target and arguments).</comment>
+  </data>
+  <data name="OnlyRuns" xml:space="preserve">
+    <value>{name} is a Cargo program, which only Run starts so far: Passenger's debugger and profiler read .NET programs</value>
+    <comment>Why Debug, Profile and Hot Reload cannot start a Cargo configuration.</comment>
+  </data>
+  <data name="NamesNoTarget" xml:space="preserve">
+    <value>it names no Cargo binary or example to run</value>
+    <comment>Why a Cargo configuration cannot run here, after its name and "cannot run here:".</comment>
+  </data>
+  <data name="KindName" xml:space="preserve">
+    <value>Cargo Program</value>
+    <comment>Edit Configurations: a configuration's kind, in its Kind row.</comment>
+  </data>
+  <data name="ShareRuns" xml:space="preserve">
+    <value>{name} runs a Cargo program: a launch profile saved here runs a .NET project</value>
+    <comment>Why Save as Launch Profile cannot save a configuration.</comment>
+  </data>
+  <data name="FromCargo" xml:space="preserve">
+    <value>Generated from {kind, select, example {the example {target}} other {the binary {target}}} of the Cargo package {package}, run with cargo</value>
+    <comment>Edit Configurations: where a Cargo program's configuration comes from, in its note. The kind is example or binary (anything else says binary); the target is the program's name and the package its Cargo package's.</comment>
+  </data>
+</root>

@@ -694,6 +694,7 @@ public sealed class RunConfigurationsDialog : IdeWindow
         RunKind.Dockerfile => LaunchWords.DockerfileKind,
         RunKind.SdkContainer => LaunchWords.SdkContainerKind,
         RunKind.Script => LaunchWords.ScriptKind,
+        RunKind.Cargo => CargoWords.KindName,
         _ => LaunchWords.DotnetProjectKind,
     };
 

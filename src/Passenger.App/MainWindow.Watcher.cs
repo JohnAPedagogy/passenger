@@ -202,6 +202,7 @@ public partial class MainWindow
         }
         // A package.json or lockfile written: the packages' scripts and managers are read again.
         session.NodeFiles.FilesChanged(changes.Paths, every: changes.Lost);
+        session.CargoFiles.FilesChanged(changes.Paths, every: changes.Lost);
         if (changes.Lost)
         {
             session.Index.Build(folder);

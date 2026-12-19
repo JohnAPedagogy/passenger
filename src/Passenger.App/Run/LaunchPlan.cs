@@ -331,6 +331,11 @@ public sealed partial record LaunchPlan
             // Run starts it with its package manager (BuildRunController.Scripts.cs): no .NET program to plan.
             throw new LaunchException(Refusals.ScriptOnlyRuns(configuration.Name));
         }
+        if (configuration.IsCargo)
+        {
+            // Run starts it with cargo (BuildRunController.Cargo.cs): no .NET program to plan.
+            throw new LaunchException(CargoWords.OnlyRuns(configuration.Name));
+        }
         if (configuration.UnityPlayer)
         {
             // Unity's editor builds the player before each start (BuildRunController.UnityPlayerAsync): no MSBuild to ask.

@@ -101,6 +101,7 @@ public sealed class ProfilerCommands
             WhyNot = _ => WhyNotProfile(Session) ?? (Session.Configurations.Chosen is null ? Session.NothingTo("profile")
                 : Session.Configurations.Chosen is { IsMultiple: true } several ? LaunchPlan.SeveralProjects(several.Name)
                 : Session.Configurations.Chosen is { IsScript: true } script ? Refusals.ScriptOnlyRuns(script.Name)
+                : Session.Configurations.Chosen is { IsCargo: true } cargo ? CargoWords.OnlyRuns(cargo.Name)
                 : Session.Configurations.Chosen is { UnityEditor: true } unity ? Refusals.UnityEditorProfiled(unity.Name) : null),
             Menus = [new MenuPlace("Run", 0, 2)],
         });

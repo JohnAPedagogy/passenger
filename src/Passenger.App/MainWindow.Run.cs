@@ -313,6 +313,10 @@ public partial class MainWindow
         {
             return LaunchWords.ShareRunsScript(shared.Name);
         }
+        if (shared.IsCargo)
+        {
+            return CargoWords.ShareRuns(shared.Name);
+        }
         if (Projects.FirstOrDefault(p => p.Exists && PathNames.Same(p.Path, shared.Project) && LaunchProfile.Runs(p)) is not { } project)
         {
             return shared.Project.Length == 0 ? LaunchWords.NoProjectToRun(shared.Name) : LaunchWords.ProjectOfNotLoaded(shared.Name, Path.GetFileNameWithoutExtension(shared.Project));

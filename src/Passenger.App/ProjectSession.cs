@@ -145,6 +145,7 @@ public sealed class ProjectSession : IAsyncDisposable
         // An AppHost of another language read again, from the disk or as it is typed in: its services' help follows what it gives them.
         AspireFiles.ScriptsRead += (_, _) => CSharp?.AspireGraphChanged();
         NodeFiles = new Web.NodeFiles(this);
+        CargoFiles = new Run.CargoFiles(this);
         EditorConfigs = new Settings.FolderEditorConfigs(this);
         Builder = new ProcessRunner(setup.Views.Build, builds: true);
         Runner = new ProcessRunner(setup.Views.Run, takesInput: true);
@@ -422,6 +423,9 @@ public sealed class ProjectSession : IAsyncDisposable
         // The Node packages too, their scripts run configurations.
         session.Index.Walked += (_, _) => session.NodeFiles.Walked(folder, session.Index.Files);
         session.Index.Changed += (_, change) => session.NodeFiles.CameAndWent(folder, change.Came, change.Gone);
+        // The Cargo packages too, their binaries and examples run configurations.
+        session.Index.Walked += (_, _) => session.CargoFiles.Walked(folder, session.Index.Files);
+        session.Index.Changed += (_, change) => session.CargoFiles.CameAndWent(folder, change.Came, change.Gone);
         // And the .editorconfig files Settings says the keys of.
         session.Index.Walked += (_, _) => session.EditorConfigs.Walked();
         session.Index.Changed += (_, change) => session.EditorConfigs.CameAndWent(change.Came, change.Gone);
@@ -561,6 +565,7 @@ public sealed class ProjectSession : IAsyncDisposable
         StartCSharp();
         Evaluate();
         Web?.Trust();
+        CargoFiles.TrustChanged();
         TrustChanged?.Invoke(this, EventArgs.Empty);
     }
 
@@ -584,6 +589,7 @@ public sealed class ProjectSession : IAsyncDisposable
         IdeErrors.Observe(BackgroundWork.Run(() => ProjectHosts.EndServingAsync(folder, WorkspaceWords.TrustTakenBack(folder))));
         IdeErrors.Observe(Vcs.RefreshAsync());
         Web?.Untrust();
+        CargoFiles.TrustChanged();
         TrustChanged?.Invoke(this, EventArgs.Empty);
     }
 
@@ -1100,6 +1106,9 @@ public sealed class ProjectSession : IAsyncDisposable
 
     /// <summary>The folder's Node packages, whose scripts are run configurations.</summary>
     public Web.NodeFiles NodeFiles { get; }
+
+    /// <summary>The folder's Cargo packages, whose binaries and examples are run configurations (read in a folder trusted alone).</summary>
+    public Run.CargoFiles CargoFiles { get; }
 
     /// <summary>Done once the folder's Node packages have been read from its first walk.</summary>
     public Task NodeFilesRead => Folder is null ? Task.CompletedTask : NodeFiles.Read;

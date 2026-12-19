@@ -31,6 +31,9 @@ public enum RunKind
     SdkContainer,
     Projects,
     Script,
+
+    /// <summary>A binary or example of a Cargo package, started by <c>cargo run</c> (<see cref="CargoRuns"/>).</summary>
+    Cargo,
 }
 
 /// <summary>What a Compose configuration does with one .NET service: run it, debug it, or leave it unstarted.</summary>
@@ -68,6 +71,12 @@ public sealed record RunConfiguration
 
     /// <summary>For a Node package's, the script of its package.json it runs.</summary>
     public string Script { get; init; } = string.Empty;
+
+    /// <summary>For a Cargo package's (its Cargo.toml as <see cref="Project"/>), the binary or example it runs.</summary>
+    public string CargoTarget { get; init; } = string.Empty;
+
+    /// <summary>Whether <see cref="CargoTarget"/> is one of the package's examples rather than a binary.</summary>
+    public bool CargoExample { get; init; }
 
     /// <summary>Whether Passenger coordinates this AppHost and its project resources.</summary>
     public bool Aspire { get; init; }
@@ -256,6 +265,10 @@ public sealed record RunConfiguration
     [JsonIgnore]
     public bool IsScript => Kind == RunKind.Script;
 
+    /// <summary>Whether it runs a Cargo package's binary or example (<see cref="CargoRuns"/>).</summary>
+    [JsonIgnore]
+    public bool IsCargo => Kind == RunKind.Cargo;
+
     /// <summary>Whether it is a run of several parts started together.</summary>
     [JsonIgnore]
     public bool IsMultiple => Kind == RunKind.Projects;
@@ -318,6 +331,7 @@ public sealed record RunConfiguration
     public Words? WhyNotHere(IEnumerable<ProjectModel> projects) => Unsupported
         ?? (IsMultiple ? WhyNotStarted(projects) : null)
         ?? (IsScript && Script.Length == 0 ? LaunchWords.NamesNoScript : null)
+        ?? (IsCargo && CargoTarget.Length == 0 ? CargoWords.NamesNoTarget : null)
         ?? (!IsContainer && Aspire && Path.GetExtension(Project).Equals(".cs", StringComparison.OrdinalIgnoreCase)
             ? AspireAppHosts.SingleFileWhyNot(Project, projects.Select(project => project.Path)) : null)
         ?? (!IsContainer && Program.Length == 0 && projects.FirstOrDefault(p => Core.PathNames.Same(p.Path, Project)) is { } project ? project.RunsOnlyOnWindows(Framework) : null);
@@ -394,7 +408,7 @@ public sealed record RunConfiguration
     /// Godot projects of GDScript alone (<see cref="WorkspaceModel.ScriptGames"/>), a Unity project's editor and player ("Probe: Unity Editor", "Probe: Unity Player"); then single-file AppHosts,
     /// the container ones (<see cref="Containers.ContainerConfigurations"/>), and each Node package's scripts (<see cref="OfScript"/>).</summary>
     public static IReadOnlyList<RunConfiguration> Generate(IEnumerable<ProjectModel> projects, WorkspaceModel? workspace = null,
-        IEnumerable<string>? singleFileAppHosts = null, IEnumerable<NodePackage>? packages = null)
+        IEnumerable<string>? singleFileAppHosts = null, IEnumerable<NodePackage>? packages = null, IEnumerable<CargoTarget>? cargo = null)
     {
         List<RunConfiguration> generated = [];
         List<ProjectModel> all = [.. projects];
@@ -480,6 +494,12 @@ public sealed record RunConfiguration
                 generated.Add(OfScript(package, script.Name) with { Name = name, Generated = true });
             }
         }
+        foreach (CargoTarget target in cargo ?? [])
+        {
+            string name = UniqueName(OfCargo(target).Name, used);
+            used.Add(name);
+            generated.Add(OfCargo(target) with { Name = name, Generated = true });
+        }
         return generated;
     }
 
@@ -491,6 +511,20 @@ public sealed record RunConfiguration
         project.GodotFolder is not null || project.IsAspireHost || project.IsFunctionsApp || project.IsAndroidApp || project.RunsInBrowser
             ? null
             : project.WithReferenced(projects).Select(p => p.DrawsWith).FirstOrDefault(p => p is not null);
+
+    /// <summary>The configuration running a Cargo package's binary or example, in the Terminal window, where a Rust program that
+    /// reads the keyboard or draws for a terminal runs as it does under cargo in a shell.</summary>
+    public static RunConfiguration OfCargo(CargoTarget target) => new()
+    {
+        Name = target.Title,
+        Kind = RunKind.Cargo,
+        Project = target.Manifest,
+        CargoTarget = target.Name,
+        CargoExample = target.Example,
+        Console = ConsoleKind.Terminal,
+        BuildBeforeLaunch = false,
+        Origin = CargoWords.FromCargo(target.Example ? "example" : "binary", target.Name, target.Package),
+    };
 
     /// <summary>The configuration running a Node package's script, named "package: script".</summary>
     public static RunConfiguration OfScript(NodePackage package, string script) => new()
@@ -593,6 +627,7 @@ public sealed record RunConfiguration
         LaunchProfile = LaunchProfile ?? string.Empty,
         Program = Program ?? string.Empty,
         Script = Script ?? string.Empty,
+        CargoTarget = CargoTarget ?? string.Empty,
         Arguments = Arguments ?? string.Empty,
         GodotCopies = Math.Clamp(GodotCopies, 1, GameCopies.Most),
         CopyArguments = [.. (CopyArguments ?? []).Select(a => a ?? string.Empty).Take(GameCopies.Most)],
